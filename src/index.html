@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#5fae1e" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Lautlinge</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="stylesheet" href="%ASSETS%/style.css" />
+  </head>
+  <body>
+    <div class="scene" id="world">
+      <canvas id="map"></canvas>
+      <div id="hud">
+        <button class="round" id="dexb" aria-label="Meine Lautlinge"></button>
+        <div id="gems"></div>
+        <button id="gear" aria-label="Eltern: gedrückt halten">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#23304a" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="9" cy="7" r="3.4" />
+            <path d="M2.5 20c0-4 3-6.500 6.500-6.500s6.500 2.500 6.500 6.500M16 4.200a3.400 3.400 0 0 1 0 5.800M18 14c2.200.8 3.500 3 3.500 6" />
+          </svg>
+        </button>
+      </div>
+      <div id="side"><button class="round" id="houseb" aria-label="Baumhaus"></button><button class="round" id="flyb" hidden aria-label="Fliegen"></button><button class="round" id="mapb" aria-label="Karte"></button><button class="round" id="modeb" aria-label="Zum Start: ABC, 123, Rechenrahmen"><svg viewBox="0 0 24 24" stroke="#23304a" stroke-width="1.800"><rect x="2.500" y="2.500" width="8.500" height="8.500" rx="2.500" fill="#ffd21f" /><rect x="13" y="2.500" width="8.500" height="8.500" rx="2.500" fill="#7fd4ff" /><rect x="7.750" y="13" width="8.500" height="8.500" rx="2.500" fill="#a6e07a" /></svg></button></div>
+    </div>
+    <div class="scene" id="octo"><div class="panel" hidden></div>
+      <svg id="oarms" fill="none" stroke-linecap="round"></svg>
+      <div class="at" id="obody"></div>
+      <button class="round big" id="hear6" aria-label="Wort hören"></button>
+      <div id="otray"></div>
+    </div>
+    <div class="scene" id="night">
+      <div id="spots"></div>
+      <div id="dark"></div>
+      <div class="stars bar" id="caught"></div>
+      <button class="round big" id="hear7" aria-label="Laut hören"></button>
+    </div>
+    <div class="scene" id="drum">
+      <div class="stars bar" id="beats"></div>
+      <button id="dpic" aria-label="Wort hören"></button>
+      <div id="stones"></div>
+      <button id="drumb" aria-label="Trommel"></button><button class="round big" id="hear8" aria-label="Wort hören"></button>
+    </div>
+    <div class="scene" id="rhyme">
+      <div class="stars bar" id="rstars"></div>
+      <button id="rpic" aria-label="Wort hören"></button>
+      <div id="rcards"></div>
+      <button class="round big" id="hear9" aria-label="Wort hören"></button>
+    </div>
+    <div class="scene" id="memo"><button class="round big" id="hear12" aria-label="Aufgabe hören"></button><div id="grid"></div></div>
+    <div class="scene" id="race">
+      <i class="cl"></i><i class="cl"></i><i class="cl"></i>
+      <div id="hoops"></div>
+      <div id="rdra"></div>
+      <div class="stars bar" id="rgot"></div>
+      <button class="round big" id="hear10" aria-label="Laut hören"></button>
+    </div>
+    <div class="scene" id="giant">
+      <div class="at" id="gbody">
+        <img id="gface" alt="" />
+        <div id="plates"></div>
+      </div>
+      <button class="round big" id="hear11" aria-label="Laut hören"></button>
+      <div id="gbig" hidden></div>
+      <div id="gtray"></div>
+    </div>
+    <div class="scene" id="house">
+      <div id="room"></div>
+      <div id="purse"></div>
+      <button id="gift" aria-label="Keks schenken"></button>
+      <div id="shop"></div>
+    </div>
+    <div class="scene" id="fight">
+      <div class="at" id="wild"></div>
+      <div class="at" id="bush"></div>
+      <div class="wave"></div>
+      <button class="round big" id="hear" aria-label="Noch einmal hören"></button>
+      <div id="balls"></div>
+      <div id="card"></div>
+    </div>
+    <div class="scene" id="spell">
+      <div class="at" id="sgate"></div>
+      <button id="pic" aria-label="Wort hören"></button><button class="round big" id="hear2" aria-label="Laut hören"></button>
+      <div id="slots"></div>
+      <div id="tray"></div>
+    </div>
+    <div class="scene" id="duel">
+      <div id="hp">
+        <div id="hearts"></div>
+        <div id="bar"><i></i></div>
+        <div id="combo"></div>
+      </div>
+      <div class="at" id="boss"></div>
+      <div class="at" id="boy"></div>
+      <button id="bub" class="gone" aria-label="Wort hören"></button><button class="round big" id="hear3" aria-label="Wort hören"></button>
+      <div id="dtray"></div>
+      <svg id="slime" viewBox="0 0 100 60" preserveAspectRatio="none">
+        <g fill="#6a2fc4" stroke="#3c1d78" stroke-width=".8">
+          <path d="M0 0H100V14C94 14 95 34 90 34S87 16 82 16 79 46 73 46 70 15 63 15 60 28 55 28 52 13 46 13 43 52 36 52 33 17 27 17 24 30 19 30 17 14 11 14 8 40 4 40 0 30 0 30Z" />
+          <circle cx="60" cy="42" r="4" />
+          <circle cx="20" cy="45" r="3" />
+          <circle cx="87" cy="48" r="3.500" />
+        </g>
+      </svg>
+    </div>
+    <div class="scene" id="pop">
+      <div id="pops"></div>
+      <button class="round big" id="hear4" aria-label="Laut hören"></button>
+      <div id="sky"></div>
+    </div>
+    <div class="scene" id="read">
+      <button class="round big" id="hear5" aria-label="Laute hören"></button>
+      <div id="board">
+        <img id="post" alt="" />
+        <div id="line"></div>
+      </div>
+      <div id="cards"></div>
+    </div>
+    <div class="scene" id="party">
+      <img id="pma" alt="" /><img id="pdra" alt="" /><img id="pfab" alt="" />
+      <div id="dance"></div>
+      <button id="pgo" class="round" hidden aria-label="Weiter">
+        <svg viewBox="0 0 20 24"><path d="M2 2l16 10L2 22z" fill="#23304a" /></svg>
+      </button>
+    </div>
+    <div class="scene" id="dex">
+      <div id="pals"></div>
+      <div id="dexgrid"></div>
+    </div>
+    <div class="scene" id="par">
+      <div id="parbox"></div>
+    </div>
+    <div class="scene" id="slide">
+      <div class="stars bar"></div>
+      <button class="round big" aria-label="Noch einmal hören"></button>
+      <div class="track"></div>
+      <div class="cards"></div>
+    </div>
+    <div class="scene" id="places"><div class="way"></div></div>
+    <div class="scene" id="rest">
+      <div class="pals"></div>
+      <div class="choice">
+        <button class="go" aria-label="Weiterspielen"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="#23304a" stroke="#23304a" stroke-width="2" stroke-linejoin="round" /></svg></button>
+        <button class="tree" aria-label="Baumhaus"></button>
+        <button class="sleep" aria-label="Gute Nacht"><svg viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z" fill="#ffd21f" stroke="#23304a" stroke-width="1.800" stroke-linejoin="round" /></svg></button>
+      </div>
+    </div>
+    <div class="scene" id="look">
+      <div class="stars bar"></div>
+      <button class="round big" aria-label="Noch einmal"></button>
+      <div class="field"></div>
+      <div class="answers"></div>
+    </div>
+    <div class="scene" id="letter">
+      <div class="stars bar"></div>
+      <button class="round big" aria-label="Aufgabe hören"></button>
+      <div class="paper"></div>
+      <div class="pictures"></div>
+    </div>
+    <div class="scene" id="ear">
+      <div class="stars bar"></div>
+      <button class="round big" aria-label="Noch einmal hören"></button>
+      <button class="model" aria-label="Noch einmal hören"></button>
+      <div class="row"></div>
+    </div>
+    <div class="scene" id="line_">
+      <div class="stars bar"></div>
+      <button class="round big" aria-label="Zahl hören"></button>
+      <button class="sought" aria-label="Zahl hören"></button>
+      <div class="lane"><div class="track_"></div></div>
+    </div>
+    <div class="scene" id="twist">
+      <div class="stars bar"></div>
+      <button class="round big" aria-label="Zahl noch einmal hören"></button>
+      <div class="picture"></div>
+      <div class="places"></div>
+      <div class="tray"></div>
+    </div>
+    <div class="scene" id="abacus">
+      <div class="stars"></div>
+      <button class="round big" aria-label="Noch einmal hören"></button>
+      <div class="purse" hidden></div>
+      <button class="round tree" aria-label="Baumhaus"></button>
+      <div class="task" aria-live="polite"></div>
+      <div class="frame"></div>
+      <div class="answers"></div>
+      <div class="stages" role="group" aria-label="Stufen"></div>
+    </div>
+    <div class="scene" id="lab"><div id="labbox"></div></div>
+    <button id="test" hidden>TEST</button>
+    <div class="scene on" id="title">
+      <h1>Lautlinge</h1>
+      <div class="cast"></div>
+      <div id="heroes" role="group" aria-label="Wer spielt?"></div>
+      <div id="modes">
+        <button id="play" aria-label="Buchstaben spielen">ABC</button>
+        <button id="play123" aria-label="Zahlen spielen">123</button>
+        <button id="playab" aria-label="Rechenrahmen">
+          <svg viewBox="0 0 60 50" stroke="#23304a" stroke-width="3">
+            <rect x="3" y="3" width="54" height="44" rx="7" fill="#fff3d6" />
+            <path d="M4 15h52M4 25.500h52M4 36h52" stroke-width="2" />
+            <g stroke-width="2.200"><circle cx="13" cy="15" r="4.600" fill="#f0483e" /><circle cx="22.500" cy="15" r="4.600" fill="#f0483e" /><circle cx="46" cy="15" r="4.600" fill="#37a0f4" /><circle cx="13" cy="25.500" r="4.600" fill="#f0483e" /><circle cx="36.500" cy="25.500" r="4.600" fill="#37a0f4" /><circle cx="46" cy="25.500" r="4.600" fill="#37a0f4" /><circle cx="13" cy="36" r="4.600" fill="#f0483e" /><circle cx="22.500" cy="36" r="4.600" fill="#f0483e" /><circle cx="32" cy="36" r="4.600" fill="#37a0f4" /></g>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div id="firsthand" hidden>👆</div>
+    <button class="round" id="back" hidden aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="#23304a" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"><path d="M14.500 5L7.500 12l7 7" /></svg></button>
+    <div id="adult" role="dialog" aria-modal="true"><form><p></p><input inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Ergebnis" /><button type="submit" class="ok">Weiter</button><button type="button" class="no">Zurück</button></form></div>
+    <div id="guestbox" role="dialog" aria-modal="true" aria-label="Gast">
+      <div>
+        <div class="figs"></div>
+        <div class="two"><button class="go" aria-label="Weiterspielen"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="#23304a" stroke="#23304a" stroke-width="2" stroke-linejoin="round" /></svg></button><button class="fresh" aria-label="Neu anfangen"></button></div>
+      </div>
+    </div>
+    <div id="ask" role="dialog" aria-modal="true">
+      <div>
+        <p>Wirklich von vorne beginnen? Alle Lautlinge und Kronen sind dann weg.</p>
+        <button class="no">Nein, behalten</button><button class="yes">Ja, neu starten</button>
+      </div>
+    </div>
+    <div id="white"></div>
+    <script type="module" src="%ASSETS%/game.js"></script>
+    <script>
+      navigator.serviceWorker?.register("/sw.js");
+    </script>
+  </body>
+</html>

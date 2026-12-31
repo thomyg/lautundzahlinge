@@ -1,0 +1,18 @@
+original/
+node_modules/
+.DS_Store
+.env*
+dist/
+.data/
+assets/raw/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+
+# Internal notes and tooling, only on this machine
+.beads/
+AGENTS.md
+docs/ANALYSE.md
+docs/reviews/
