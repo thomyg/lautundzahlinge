@@ -14,6 +14,8 @@ Mario hat seine Seite als schlichtes JavaScript ausgeliefert, ohne Framework, ni
 Nur deshalb konnte ich nachlesen, wie das Spiel funktioniert, daraus lernen und es für meine Kinder weiterbauen.
 Das ist nicht selbstverständlich. Danke, Mario!
 
+Mario, falls dir hier etwas nicht passt, sag Bescheid, dann nehme ich es sofort raus.
+
 ## Was dazugekommen ist
 
 | | |
