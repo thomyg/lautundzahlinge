@@ -5,6 +5,7 @@ import { createReadStream, existsSync, mkdirSync, readFileSync, renameSync, rmSy
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 import { promisify } from 'node:util';
+import { validDate } from '../src/cake.ts';
 import { DEFAULTS, validWord, withGuest, type Config, type Hero, type WordSetting } from '../src/words.ts';
 
 const run = promisify(execFile);
@@ -36,7 +37,7 @@ export function start(o: { web: string; data: string; port: number; door?: { por
       const name = String(h.name ?? '').normalize('NFC').trim();
       if (!/^\w{1,20}$/.test(h.id) || !name || name.length > 20 || !['boy', 'girl', 'teal', 'violet', 'dad'].includes(h.figure)) bad('Ein Kind braucht einen Namen und eine Figur.');
       const numbers = h.numbers ? { max: ([5, 10, 20] as const).find(m => m === h.numbers.max) ?? 100 as const, minus: h.numbers.minus !== false, abacus: h.numbers.abacus === 10 ? 10 as const : h.numbers.abacus === 20 ? 20 as const : 100 as const } : undefined;
-      return { id: h.id, name, figure: h.figure, ...(numbers ? { numbers } : {}), ...(['auto', 1, 2, 3].includes(h.difficulty) ? { difficulty: h.difficulty } : {}) };
+      return { id: h.id, name, figure: h.figure, ...(numbers ? { numbers } : {}), ...(['auto', 1, 2, 3].includes(h.difficulty) ? { difficulty: h.difficulty } : {}), ...(validDate(h.birthday) ? { birthday: h.birthday } : {}) };
     });
     const words = x.words.map((s: any): WordSetting => {
       if (!validWord(String(s.w))) bad(`„${s.w}“ geht nicht: 2 bis 14 Buchstaben, ohne Leerzeichen.`);

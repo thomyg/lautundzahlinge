@@ -2,8 +2,12 @@
 // The game itself: a port of "Lautlinge" by Mario Zechner (2026-12-30), kept close to his code so that it stays comparable.
 // Ours: words, letters and difficulty (words.ts), heroes, photos and recordings from the parents' page, one save per child.
 import { openAbacus } from "./abacus.ts";
+import { birthdayNow, openCake } from "./cake.ts";
+import { LENS, openHunt } from "./hunt.ts";
 import { count as tally, right as settled, rusty, weightOf } from "./insight.ts";
+import { openDuo } from "./duo.ts";
 import { forEars, openEar } from "./ear.ts";
+import { openPup } from "./pup.ts";
 import { openLine } from "./line.ts";
 import { openLetter } from "./letter.ts";
 import { LINES } from "./lines.ts";
@@ -497,7 +501,7 @@ function scene(id, fn) {
     on = () => me === run;
   hush();
   document.querySelectorAll(".scene").forEach((s) => s.classList.toggle("on", s.id === id));
-  $("#back").hidden = ["world", "title", "party", "rest", "lab"].includes(id);
+  $("#back").hidden = ["world", "title", "party", "rest", "lab", "cake"].includes(id);
   goBack = () => goWorld();
   fn({
     on,
@@ -1077,12 +1081,12 @@ const world = $("#world"),
 const region = (y) => Math.max(0, Math.min(NR - 1, Math.floor(-y / RH)));
 const birth = (k) => (k === 6 ? { x: 130, y: -6 * RH - 76 } : k ? { x: GX[k - 1], y: -k * RH - 30 } : { x: 130, y: -26 });
 const team = () => [...ORDER].filter(n);
-for (const id of ["#duel", "#fight", "#spell", "#title", "#pop", "#read", "#party", "#octo", "#drum", "#rhyme", "#memo", "#giant", "#twist", "#slide", "#look", "#letter", "#ear", "#line_"])
+for (const id of ["#duel", "#fight", "#spell", "#title", "#pop", "#read", "#party", "#octo", "#drum", "#rhyme", "#memo", "#giant", "#twist", "#slide", "#look", "#letter", "#ear", "#line_", "#hunt", "#cake", "#duo", "#pup"])
   $(id).style.backgroundImage = `url(${src("fight")})`;
 const mood = () => {
   const f = REG[region(hero?.y ?? 0)].fight,
     u = `url(${src("fight")})`;
-  for (const id of ["#duel", "#fight", "#spell", "#pop", "#read", "#octo", "#drum", "#rhyme", "#memo", "#giant", "#twist", "#slide", "#look", "#letter", "#ear", "#line_"])
+  for (const id of ["#duel", "#fight", "#spell", "#pop", "#read", "#octo", "#drum", "#rhyme", "#memo", "#giant", "#twist", "#slide", "#look", "#letter", "#ear", "#line_", "#hunt", "#cake", "#duo", "#pup"])
     $(id).style.backgroundImage = f ? `linear-gradient(${f},${f}),${u}` : u;
 };
 $("#night").style.backgroundImage = `url(${src("bg_night")})`;
@@ -3566,6 +3570,28 @@ function thief(dt) {
   }
 }
 Object.assign(PLAY, {
+  // things from the real room; no gems for it, or ticking off three times would open a gate without reading
+  hunt() {
+    inWorld = false;
+    scene("hunt", (c) =>
+      openHunt({ ...c, src, star: (on) => star(on), mon: (L) => mon(L, true, ""), sfx, confetti, adults, who: testing ? "test" : held.id, met: [...ORDER].filter((L) => n(L)), numbers: NUM, top: Math.min(10, topAt(lvl(), numSet().max)), today: dayNo(), first: num("did:hunt") < 2,
+        example: (L) => {
+          const w = pick(NUM ? [] : PLAYWORDS.filter((p) => startLetter(p.w) === L));
+          return w ? { w: w.w, pic: PICS[w.w] } : null;
+        },
+        back: (f) => (goBack = f ?? (() => goWorld())),
+        done: async () => {
+          did("hunt");
+          await cheers(c, 0, [pick(["v_super", "v_great"])]);
+        },
+      }),
+    );
+  },
+  duo,
+  pup,
+  cake() {
+    birthday({ age: 4, year: 0 }, () => goWorld());
+  },
   ear() {
     // every word with a picture that can be sounded out, whether its letters are known or not
     const ws = PLAYWORDS.filter((p) => canSpell(p.w) && forEars(p.w) && p.level < 3).map((p) => p.w);
@@ -4799,6 +4825,9 @@ function leaveWorld() {
 function goStart() {
   inWorld = false;
   leaveWorld();
+  // the puppy's button lies where the arrow back was: a double tap must not start it
+  $("#title").style.pointerEvents = "none";
+  setTimeout(() => ($("#title").style.pointerEvents = ""), 450);
   for (const b of MODES) {
     $(b).disabled = false;
     $(b).classList.remove("busy");
@@ -4807,6 +4836,8 @@ function goStart() {
   scene("title", () => {});
   pullSaves().then(() => $("#title.on") && choose(held.id)); // another device may have played on
 }
+$("#huntb").innerHTML = LENS;
+$("#huntb").onclick = () => inWorld && PLAY.hunt();
 $("#modeb").onclick = () => inWorld && !testing && goStart();
 function fullscreen() {
   const e = document.documentElement;
@@ -4814,7 +4845,56 @@ function fullscreen() {
     e.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {});
   navigator.wakeLock?.request("screen").catch(() => {});
 }
-const MODES = ["#play", "#play123", "#playab"];
+// once a year and child, before the game begins
+function birthday(b, then) {
+  inWorld = false;
+  scene("cake", (c) =>
+    openCake({ ...c, age: b.age, name: heldName(), kid: src(look_("cheer")), guests: shuffle(NUM ? [..."1234567890"].slice(0, 8) : [..."masolinefbhruwk"].slice(0, 8)).map((L) => mon(L, false)).join(""), tone, sfx, confetti,
+      done: () => {
+        if (b.year) save({ ["gift:bd" + b.year]: 1, coins: num("coins") + 20 });
+        then();
+      },
+    }),
+  );
+}
+// two children at one tablet. Each brings what it knows from its own save; both get their coins there.
+function duo() {
+  inWorld = false;
+  const out = () => (testing ? lab() : goStart());
+  scene("duo", (c) => {
+    goBack = out;
+    const heard = PLAYWORDS.filter((p) => p.level < 3 && buf["w_" + p.w] && !["mama", "papa", "oma", "opa"].includes(p.w)).map((p) => p.w);
+    openDuo({ ...c, src, star: (on) => star(on), pic: (w) => PICS[w], me: held.id, heard, sfx, confetti,
+      all: HEROES.map((h) => {
+        const abc = readSave("lautlinge:" + h.id), letters = [...LETTERS].filter((L) => abc["n:" + L] > 0);
+        return { id: h.id, name: h.name, word: h.name.toLowerCase().split(/[^a-zäöüß]/)[0], picture: src(h.figure + "_cheer"), birthday: h.birthday, letters: letters.length,
+          reads: readable(PLAYWORDS, letters, 2).filter((p) => heard.includes(p.w)).map((p) => p.w), counts: topAt(Number(readSave("lautlinge:" + h.id + ":zahlen").lvl) || 0, numbersOf(h).max) };
+      }),
+      reward: async (ids) => {
+        if (testing) return;
+        await pullSaves(); // only coins are added, on top of whatever was played elsewhere meanwhile
+        setMode(NUM);
+        for (const id of ids) {
+          if (id === held.id) { save({ coins: num("coins") + 10 }); continue; }
+          const key = "lautlinge:" + id, there = readSave(key);
+          localStorage.setItem(key, JSON.stringify({ ...there, coins: (Number(there.coins) || 0) + 10 }));
+          touch(key);
+        }
+      },
+      done: out,
+    });
+  });
+}
+// the puppy: its visits are kept with the coins and the tree house, the same in letters and numbers
+function pup() {
+  inWorld = false;
+  const out = () => (testing ? lab() : goStart());
+  scene("pup", (c) => {
+    goBack = out;
+    openPup({ ...c, src, sfx, tone, confetti, visits: num("gift:pup"), came: () => save({ "gift:pup": num("gift:pup") + 1 }), done: out });
+  });
+}
+const MODES = ["#play", "#play123", "#playab", "#playduo", "#playpup"];
 async function startGame(button, num, go) {
   spent = 0;
   fullscreen();
@@ -4822,12 +4902,20 @@ async function startGame(button, num, go) {
   hud();
   for (const b of MODES) $(b).disabled = true;
   $(button).classList.add("busy");
-  await Promise.all([ac ? null : initAudio(), loadSprites()]);
-  go();
+  // the start screen may have stood open for hours while the child played on elsewhere: the newest save first (2027-01-01)
+  await Promise.all([ac ? null : initAudio(), loadSprites(), pullSaves()]);
+  setMode(num);
+  hud();
+  const b = birthdayNow(held.birthday, new Date());
+  b && !S["gift:bd" + b.year] ? birthday(b, go) : go();
 }
 const toWorld_ = () => goWorld([n(ORDER[0]) ? "v_grass" : "v_start"]);
 $("#play").onclick = () => startGame("#play", false, toWorld_);
 $("#play123").onclick = () => startGame("#play123", true, toWorld_);
+$("#playduo").innerHTML = HEROES.slice(0, 2).map((h) => `<img src="${src(h.figure + "_cheer")}" alt="">`).join("");
+$("#playpup").innerHTML = `<img src="${src("pup_idle")}" alt="">`;
+$("#playduo").onclick = () => startGame("#playduo", NUM, duo);
+$("#playpup").onclick = () => startGame("#playpup", NUM, pup);
 $("#playab").onclick = () => startGame("#playab", true, abacus);
 $("#abacus").style.backgroundImage = `url(${src("bg_room")})`;
 $("#abacus .tree").innerHTML = $("#rest .tree").innerHTML = TREE_();
@@ -4835,7 +4923,7 @@ $("#abacus .tree").onclick = () => {
   goBack = () => {};
   house(() => (testing ? lab() : abacus()));
 };
-$("#abacus .big").innerHTML = $("#twist .big").innerHTML = $("#slide .big").innerHTML = $("#look .big").innerHTML = $("#letter .big").innerHTML = $("#ear .big").innerHTML = $("#line_ .big").innerHTML = EAR;
+$("#abacus .big").innerHTML = $("#twist .big").innerHTML = $("#slide .big").innerHTML = $("#look .big").innerHTML = $("#letter .big").innerHTML = $("#ear .big").innerHTML = $("#line_ .big").innerHTML = $("#hunt .big").innerHTML = $("#duo .big").innerHTML = $("#pup .big").innerHTML = EAR;
 // the counting frame keeps its stage in the numbers' save; its coins go into the same purse as all others
 let rounds = 0;
 // sums on the frame that are still open, kept in the child's own save as plain numbers: 1000000 × op + 1000 × a + b
@@ -4939,6 +5027,10 @@ const GAMES = [
   ["egg", "Ei"],
   ["sign", "Schild"],
   ["party", "Fest"],
+  ["hunt", "Schatzsuche"],
+  ["cake", "Geburtstag"],
+  ["duo", "Zu zweit"],
+  ["pup", "Flocki"],
 ];
 if (location.hash === "#labor") {
   history.replaceState(null, "", location.pathname);

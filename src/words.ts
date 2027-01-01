@@ -29,7 +29,7 @@ export type Figure = 'girl' | 'teal' | 'violet' | 'boy' | 'dad';
 /** Always there, for visiting friends; cannot be removed. */
 export const GUEST: Hero = { id: 'gast', name: 'Gast', figure: 'boy' };
 export const withGuest = (heroes: Hero[]): Hero[] => [...heroes.filter(h => h.id !== GUEST.id), { ...GUEST, ...heroes.find(h => h.id === GUEST.id), name: GUEST.name }];
-export interface Hero { id: string; name: string; figure: Figure; numbers?: NumberSetting; difficulty?: Config['difficulty'] }
+export interface Hero { id: string; name: string; figure: Figure; numbers?: NumberSetting; difficulty?: Config['difficulty']; birthday?: string }
 export interface Config { heroes: Hero[]; words: WordSetting[]; difficulty: 'auto' | 1 | 2 | 3; sounds: Record<string, number> }
 
 const SALAMI = '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#c8352b" stroke="#6b1712" stroke-width="2.5"/><g fill="#ffe3d8"><circle cx="13" cy="13" r="2.6"/><circle cx="24" cy="10" r="2"/><circle cx="29" cy="19" r="2.8"/><circle cx="18" cy="21" r="2.2"/><circle cx="11" cy="25" r="2"/><circle cx="24" cy="29" r="2.6"/></g></svg>';

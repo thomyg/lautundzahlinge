@@ -18,7 +18,9 @@ async function open(width: number, height: number, sync = false) {
   p.on('pageerror', e => errors.push(e.message + ((e.stack ?? '').match(/\n.*/)?.[0] ?? ''))); p.on('console', m => m.type() === 'error' && errors.push(m.text())); p.on('response', r => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`)); return p;
 }
 const only = new RegExp(process.argv[3] ?? '');
-const check = async (name: string, f: () => Promise<unknown>) => { if (!only.test(name)) return; const t = Date.now(); try { await f(); console.log('ok  ', name, Date.now() - t, 'ms'); } catch (e) { failed.push(name); console.log('FAIL', name, (e as Error).message.split('\n')[0]); } };
+// At most twelve at a time: with sixty pages open at once the slow ones ran into their time limits (2027-01-01).
+let free = 12; const queue: (() => void)[] = [];
+const check = async (name: string, f: () => Promise<unknown>) => { if (!only.test(name)) return; if (free) free--; else await new Promise<void>(ok => queue.push(ok)); const t = Date.now(); try { await f(); console.log('ok  ', name, Date.now() - t, 'ms'); } catch (e) { failed.push(name); console.log('FAIL', name, (e as Error).message.split('\n')[0]); } finally { const next = queue.shift(); if (next) next(); else free++; } };
 const shot = (p: Page, n: string) => p.screenshot({ path: join(shots, n + '.png') });
 const on = (p: Page, id: string) => p.waitForSelector(`#${id}.scene.on`, { timeout: 20_000 });
 async function lab(p: Page, numbers = false) { await p.goto(at + '/#labor'); await on(p, 'lab'); if (numbers) await p.locator('#labnum').check(); }
@@ -32,7 +34,7 @@ await check('parents page: word with photo, recording, child', async () => {
   await p.locator('.add input').fill('Emma'); await pickPhoto('Foto für das neue Wort wählen'); await p.waitForSelector('.add .pic img'); await p.getByText('Wort hinzufügen').click(); await p.waitForSelector('li .word:text-is("Emma")');
   await pickPhoto('Foto für Mama wählen'); await p.waitForSelector('li:has(.word:text-is("Mama")) .pic img');
   const rec = p.getByLabel('Emma aufnehmen'); await rec.click(); await p.waitForTimeout(1500); await p.getByLabel('Emma aufnehmen').click(); await p.waitForSelector('text=Aufnahme löschen');
-  await p.goto(at + '/eltern#kinder'); await p.reload(); await p.locator('main input').first().fill('Lena'); await p.locator('main input').first().blur(); await p.waitForSelector('text=Gespeichert'); await shot(p, 'eltern-kinder');
+  await p.goto(at + '/eltern#kinder'); await p.reload(); await p.locator('main input').first().fill('Lena'); await p.locator('main input').first().blur(); await p.waitForSelector('text=Gespeichert'); await p.locator('input[type=date]').first().click({ position: { x: 20, y: 15 } }); await p.keyboard.type('09122018', { delay: 40 }); await p.locator('h2').first().click(); await p.waitForFunction(() => fetch('/api/config').then(r => r.json()).then(c => c.heroes[0].birthday === '2018-09-12')); await shot(p, 'eltern-kinder');
   await p.goto(at + '/eltern#stimme'); await p.waitForSelector('text=von'); await shot(p, 'eltern-stimme');
   for (const w of [390, 320]) { await p.setViewportSize({ width: w, height: 800 }); if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('too wide at ' + w); }
   const c = await (await fetch(at + '/api/config')).json() as any; if (c.heroes[0].name !== 'Lena' || !c.sounds.w_emma || c.words.length !== 2) throw new Error(JSON.stringify(c)); await p.context().close();
@@ -83,7 +85,7 @@ await Promise.all([solver('gate', 390, 844), solver('chest', 844, 390), solver('
   })),
   check('numbers switch: progress apart, coins together', async () => {
     const p = await open(390, 844); await p.goto(at + '/'); await p.evaluate(() => localStorage.setItem('lautlinge:kind1', JSON.stringify({ lvl: 3, 'n:m': 3, coins: 42 }))); await p.reload(); await p.locator('#play123').click({ force: true }); await on(p, 'world');
-    if (!(await p.locator('#coins').textContent())!.includes('42')) throw new Error('coins not shared'); await p.waitForTimeout(800); await p.locator('#modeb').click(); await on(p, 'title'); await p.locator('#play').click({ force: true }); await on(p, 'world'); const s = await p.evaluate(() => JSON.parse(localStorage.getItem('lautlinge:kind1')!)); if (s.lvl !== 3 || s.coins !== 42) throw new Error(JSON.stringify(s)); await p.context().close();
+    if (!(await p.locator('#coins').textContent())!.includes('42')) throw new Error('coins not shared'); await p.waitForTimeout(800); await p.locator('#modeb').click(); await on(p, 'title'); await p.waitForTimeout(500); await p.locator('#play').click({ force: true }); await on(p, 'world'); const s = await p.evaluate(() => JSON.parse(localStorage.getItem('lautlinge:kind1')!)); if (s.lvl !== 3 || s.coins !== 42) throw new Error(JSON.stringify(s)); await p.context().close();
   })]);
 await Promise.all([
   check('sync: progress reaches another device, a reset too', async () => {
@@ -119,7 +121,7 @@ await Promise.all([...sizes.map(([w, h]) => check(`abacus first stage ${w}`, asy
     else { await p.locator('#abacus .bead').nth(Number(text) - 1).click(); await p.waitForTimeout(300); if (await p.locator('#abacus .bead.in').count() !== Number(text)) throw new Error('beads'); }
   }
   await on(p, 'rest'); await shot(p, `pause-${w}`); const s = await p.evaluate(() => [localStorage.getItem('lautlinge:kind1:zahlen'), localStorage.getItem('lautlinge:kind1')].map(x => JSON.parse(x!)));
-  if (s[0]['ab:stage'] !== 1 || s[1].coins !== 5) throw new Error(JSON.stringify(s)); await p.locator('#rest .go').click(); await on(p, 'abacus'); await p.waitForSelector('#abacus .stages [data-i="1"].on'); await p.locator('#back').click(); await on(p, 'title'); await p.locator('#play123').click({ force: true }); await on(p, 'world'); await p.context().close();
+  if (s[0]['ab:stage'] !== 1 || s[1].coins !== 5) throw new Error(JSON.stringify(s)); await p.locator('#rest .go').click(); await on(p, 'abacus'); await p.waitForSelector('#abacus .stages [data-i="1"].on'); await p.locator('#back').click(); await on(p, 'title'); await p.waitForTimeout(500); await p.locator('#play123').click({ force: true }); await on(p, 'world'); await p.context().close();
 })),
 ...([[4, 390, 844], [5, 844, 390], [6, 390, 844], [7, 390, 844], [8, 844, 390], [10, 844, 390], [11, 390, 844], [12, 844, 390], [4, 1180, 820], [13, 1180, 820], [13, 320, 568]] as const).map(([stage, w, h]) => check(`abacus stage ${stage} ${w}`, async () => {
   const p = await open(w, h); await p.goto(at + '/'); await p.evaluate(n => localStorage.setItem('lautlinge:kind1:zahlen', JSON.stringify({ 'ab:stage': n - 1 })), stage); await p.reload(); await p.locator('#playab').click({ force: true }); await on(p, 'abacus');
@@ -199,6 +201,66 @@ await Promise.all([
     await hold(); await shot(p, 'frage'); await sum(); await p.locator('#adult input').fill('1'); await p.locator('#adult .ok').click(); if (await p.locator('#par.on').count()) throw new Error('wrong answer let through');
     await hold(); await p.locator('#adult input').fill(String(await sum())); await p.locator('#adult .ok').click(); await on(p, 'par'); await p.context().close();
   }),
+  ...([[390, 844], [844, 390], [1024, 600]] as const).map(([w, h]) => check(`hunt at home ${w}`, async () => {
+    const p = await open(w, h); await lab(p); const img = { name: 'a.jpg', mimeType: 'image/jpeg', buffer: await jpg(p) }; await p.locator('[data-r="4"]').click(); await on(p, 'world'); await p.locator('#huntb').click(); await on(p, 'hunt');
+    await p.waitForSelector('#hunt .seeking'); await p.waitForTimeout(500); await shot(p, `suche-${w}`); await p.locator('#hunt input').setInputFiles({ name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('no picture') }); await p.waitForTimeout(300); if (!(await p.locator('#hunt .seeking').count())) throw new Error('took a broken file');
+    await p.locator('#hunt input').setInputFiles(img); await p.waitForSelector('#hunt .print img'); await p.waitForTimeout(300); await shot(p, `suche-${w}-fund`);
+    await p.waitForFunction(() => document.querySelector('#hunt .seeking') && document.querySelectorAll('#hunt .stars .on').length === 1, null, { timeout: 15_000 }); const sign = await p.locator('#hunt .sign').innerHTML();
+    await p.locator('#back').click(); await on(p, 'world'); await p.locator('#huntb').click(); await p.waitForSelector('#hunt .seeking'); if ((await p.locator('#hunt .sign').innerHTML()) !== sign) throw new Error('the hunt under way was forgotten'); // as after the camera pushed the game out of memory
+    if (await p.locator('#hunt .like').count()) { await p.locator('#hunt .like').click(); await p.waitForTimeout(200); await shot(p, `suche-${w}-hilfe`); }
+    for (let k = 1; k < 3; k++) { await p.waitForFunction(k => document.querySelector('#hunt .seeking') && document.querySelectorAll('#hunt .stars .on').length === k, k, { timeout: 15_000 }); if (k === 2) await shot(p, `suche-${w}-3`); await p.locator('#hunt .found').click(); }
+    await p.waitForSelector('#hunt .end', { timeout: 15_000 }); await shot(p, `suche-${w}-ende`); await on(p, 'world'); await p.locator('#huntb').click(); await p.waitForSelector('#hunt .menu'); await shot(p, `suche-${w}-wahl`); await p.locator('#hunt .mine').click(); await p.locator('#hunt .chest button').first().waitFor();
+    if ((await p.locator('#hunt .chest button').count()) !== 1) throw new Error('chest'); await shot(p, `suche-${w}-kiste`); await p.locator('#hunt .chest button').click(); await shot(p, `suche-${w}-gross`); await p.locator('#hunt .bin').click(); await p.waitForSelector('#adult.on');
+    const m = (await p.locator('#adult p').textContent())!.match(/(\d+) × (\d+)/)!; await p.locator('#adult input').fill(String(+m[1]! * +m[2]!)); await p.locator('#adult .ok').click(); await p.waitForSelector('#hunt .chest:empty', { state: 'attached' }); await p.locator('#back').click(); await p.waitForSelector('#hunt .seeking'); await p.context().close();
+  })),
+  check('hunt: what to count is there to see', async () => {
+    const p = await open(390, 844); await lab(p, true); await p.locator('[data-g="hunt"]').click(); await on(p, 'hunt'); await p.locator('#hunt .found').click(); await p.waitForSelector('#hunt .sign.count', { timeout: 15_000 }); await p.waitForTimeout(200); await shot(p, 'suche-zahl');
+    const b = (await p.locator('#hunt .sign.count svg').first().boundingBox())!; if (b.width < 60 || b.height < 30) throw new Error(JSON.stringify(b)); await p.locator('#back').click(); await p.context().close();
+  }),
+  ...([[390, 844], [844, 390], [1024, 600]] as const).map(([w, h]) => check(`two together ${w}`, async () => {
+    const p = await open(w, h); await p.goto(at + '/'); await p.evaluate(() => { localStorage.setItem('lautlinge:kind1', JSON.stringify({ lvl: 5, coins: 7, ...Object.fromEntries([...'masolinefbhru'].map(l => ['n:' + l, 3])) })); localStorage.setItem('lautlinge:kind2', JSON.stringify({ coins: 1 })); }); await p.reload(); await p.waitForSelector('#heroes button'); await p.waitForTimeout(300); await shot(p, `zwei-${w}-start`);
+    await p.locator('#playduo').click({ force: true }); await on(p, 'duo'); await p.waitForTimeout(400); await shot(p, `zwei-${w}-wer`); await p.locator('#duo .go2').click();
+    for (let k = 0; k < 4; k++) { await p.waitForFunction(k => document.querySelector('#duo .play:not(.hands)') && document.querySelectorAll('#duo .stars .on').length === k, k, { timeout: 20_000 }); await p.waitForTimeout(250); if (k < 2) await shot(p, `zwei-${w}-${k}`);
+      const right = k % 2 ? String(await p.evaluate(() => document.querySelectorAll('#duo .heap svg text, #duo .heap svg image, #duo .heap svg use').length)) : (await p.locator('#duo .paper2').textContent())!.toLowerCase(); if (k === 0) { await p.locator(`#duo [data-x]:not([data-x="${right}"])`).first().click(); await p.waitForTimeout(700); }
+      await p.locator(`#duo [data-x="${right}"]`).click(); await p.waitForSelector('#duo .hands', { timeout: 10_000 }); if (k === 0) { await p.waitForTimeout(200); await shot(p, `zwei-${w}-hand`); await p.locator('#duo .palm').first().click({ force: true }); await p.waitForTimeout(1900); if (!(await p.locator('#duo .hands').count()) || (await p.locator('#duo .way2.free').count())) throw new Error('one hand was enough'); }
+      await p.locator('#duo .palm').first().click({ force: true }); await p.locator('#duo .palm').nth(1).click({ force: true }); }
+    await p.waitForSelector('#duo .over', { timeout: 15_000 }); await p.waitForTimeout(300); await shot(p, `zwei-${w}-ende`); await p.locator('#duo .go2').click({ force: true }); await on(p, 'title');
+    const c = await p.evaluate(() => ['kind1', 'kind2'].map(k => JSON.parse(localStorage.getItem('lautlinge:' + k)!))); if (c[0].coins !== 17 || c[1].coins !== 11 || c[0]['n:m'] !== 3) throw new Error(JSON.stringify(c)); await p.context().close();
+  })),
+  check('two fingers open it, one finger going back and forth does not', async () => {
+    const p = await open(1024, 600); await p.goto(at + '/'); await p.locator('#playduo').click({ force: true }); await on(p, 'duo'); await p.locator('#duo .go2').click(); await p.waitForSelector('#duo .four'); const cdp = await p.context().newCDPSession(p);
+    for (const b of await p.locator('#duo .four button').all()) { if (await p.locator('#duo .hands').count()) break; await b.click({ force: true }); await p.waitForTimeout(800); } await p.waitForSelector('#duo .hands', { timeout: 15_000 }); await p.waitForTimeout(1800); // the last click may already have met a hand
+    const [a, b] = await p.locator('#duo .palm').evaluateAll(e => e.map(x => { const r = x.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })), touch = (type: string, touchPoints: object[]) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints } as never);
+    for (const q of [a, b, a, b]) { await touch('touchStart', [{ ...q, id: 1 }]); await p.waitForTimeout(80); await touch('touchEnd', []); await p.waitForTimeout(450); } if (await p.locator('#duo .way2.free').count()) throw new Error('one finger was enough');
+    await touch('touchStart', [{ ...a, id: 1 }]); await p.waitForTimeout(700); await touch('touchStart', [{ ...a, id: 1 }, { ...b, id: 2 }]); await p.waitForSelector('#duo .way2.free', { timeout: 2000 }); await touch('touchEnd', []); await p.context().close();
+  }),
+  check('a visit broken off leaves no dirt behind, a double tap on the arrow starts nothing', async () => {
+    const p = await open(390, 844); await p.goto(at + '/'); await p.locator('#playpup').click({ force: true }); await on(p, 'pup'); await p.evaluate(() => { const d = document.createElement('button'); d.className = 'dirt'; document.querySelector('#pup .dog')!.append(d); });
+    const b = (await p.locator('#back').boundingBox())!; await p.mouse.dblclick(b.x + 20, b.y + 20, { delay: 40 }); await p.waitForTimeout(900); await on(p, 'title'); await p.locator('#playpup').click({ force: true }); await on(p, 'pup'); if (await p.locator('#pup .dirt').count()) throw new Error('dirt'); await p.context().close();
+  }),
+  check('what was played elsewhere meanwhile is not overwritten', async () => {
+    const p = await open(390, 844); await p.goto(at + '/'); await p.evaluate(() => { localStorage.setItem('lautlinge:kind1', JSON.stringify({ lvl: 1, coins: 5, 'n:m': 3 })); localStorage.setItem('lautlinge:kind1#t', '1000'); }); await p.reload(); await p.waitForSelector('#heroes button'); await p.waitForTimeout(600);
+    await p.route(/\/api\/saves/, x => x.fulfill({ json: { 'kind1/abc': { t: Date.now(), s: { lvl: 3, coins: 90, 'n:m': 3 } } } })); await p.locator('#play').click({ force: true }); await on(p, 'world'); const s = await p.evaluate(() => JSON.parse(localStorage.getItem('lautlinge:kind1')!)); if (s.lvl !== 3 || s.coins !== 90) throw new Error(JSON.stringify(s)); await p.context().close();
+  }),
+  ...([[390, 844], [844, 390], [1024, 600]] as const).map(([w, h]) => check(`puppy ${w}`, async () => {
+    const p = await open(w, h); await p.goto(at + '/'); await p.waitForSelector('#heroes button'); await p.locator('#playpup').click({ force: true }); await on(p, 'pup'); const seen = new Set<string>();
+    for (let t = 0; t < 200 && !(await p.locator('#pup .end2').isVisible()); t++) {
+      const now = await p.evaluate(() => document.querySelector('#pup .things [data-f]') ? 'food' : document.querySelector('#pup .things [data-c]') ? 'ball' : document.querySelector('#pup .things .busch') ? 'hide' : document.querySelector('#pup .dirt') ? 'wash' : document.querySelector('#pup .night2') ? 'night' : ''); if (now && !seen.has(now)) { seen.add(now); await p.waitForTimeout(350); await shot(p, `hund-${w}-${now}`); }
+      if (now === 'food') { const f = await p.evaluate(() => document.querySelector('#pup .bubble')!.textContent!.trim()); if (f) { const b = p.locator(`#pup .things [data-f="${[...f][0]}"]`); if (await b.count()) await b.click({ timeout: 800 }).catch(() => {}); } await p.waitForTimeout(420); }
+      else if (now === 'ball') { for (const b of await p.locator('#pup .things button').all()) await b.click({ timeout: 700, force: true }).catch(() => {}); await p.waitForTimeout(500); }
+      else if (now === 'hide') { for (const b of await p.locator('#pup .things button').all()) await b.click({ timeout: 700, force: true }).catch(() => {}); await p.waitForTimeout(500); }
+      else if (now === 'wash') { const d = p.locator('#pup .dirt').first(); await d.click({ timeout: 700, force: true }).catch(() => {}); }
+      else if (now === 'night') { await p.locator('#pup .dog').click({ timeout: 700, force: true }).catch(() => {}); await p.waitForTimeout(300); } else await p.waitForTimeout(300);
+    }
+    if (seen.size !== 5) throw new Error([...seen].join()); await shot(p, `hund-${w}-ende`); await p.locator('#pup .end2').click({ force: true }); await on(p, 'title'); if ((await p.evaluate(() => JSON.parse(localStorage.getItem('lautlinge:kind1')!)['gift:pup'])) !== 1) throw new Error('visit not kept'); await p.context().close();
+  })),
+  ...([[390, 844], [844, 390], [1024, 600]] as const).map(([w, h]) => check(`birthday ${w}`, async () => {
+    const p = await open(w, h), now = new Date(), day = `${now.getFullYear() - 4}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    await p.route(/\/api\/config/, async x => { const r = await x.fetch(), c = await r.json() as any; c.heroes[0].birthday = day; await x.fulfill({ json: c }); }); await p.goto(at + '/'); await p.waitForSelector('#heroes button'); await p.locator('#play').click({ force: true }); await on(p, 'cake'); const c = p.locator('#cake .candles button');
+    if ((await c.count()) !== 4) throw new Error('candles'); for (let i = 0; i < 4; i++) { await c.nth(i).click(); await p.waitForTimeout(350); if (i === 2) await shot(p, `torte-${w}`); }
+    await p.waitForSelector('#cake .lit.hint', { timeout: 1500 }); await p.waitForTimeout(250); await shot(p, `torte-${w}-an`); for (let i = 0; i < 4; i++) await c.nth(i).click(); await p.waitForTimeout(900); await shot(p, `torte-${w}-aus`);
+    await p.locator('#cake .next').waitFor({ timeout: 15_000 }); await p.locator('#cake .next').click({ force: true }); await on(p, 'world'); await p.locator('#modeb').click(); await on(p, 'title'); await p.waitForTimeout(500); await p.locator('#play123').click({ force: true }); await on(p, 'world'); await p.context().close(); // once is enough, also in the number game
+  })),
   check('good night leads to the start screen', async () => { const p = await open(844, 390); await lab(p); await p.locator('[data-g="rest"]').click(); await on(p, 'rest'); await p.locator('#rest .sleep').click(); await p.waitForTimeout(700); await shot(p, 'gute-nacht'); await on(p, 'title'); await p.context().close(); }),
   check('the map takes the child to a place it knows', async () => { const p = await open(390, 844); await lab(p); await p.locator('[data-r="4"]').click(); await on(p, 'world'); await p.locator('#mapb').click(); await on(p, 'places'); await p.waitForTimeout(400); await shot(p, 'karte'); await p.locator('#places [data-k="1"]').click(); await on(p, 'world'); await p.waitForTimeout(600); await shot(p, 'karte-wald'); await p.locator('#houseb').click(); await on(p, 'house'); await p.waitForTimeout(500); await shot(p, 'haus'); await p.context().close(); }),
 ]);
@@ -208,7 +270,7 @@ await check('each child has a save of its own', async () => {
   const c = [await coins(0), await coins(1), await coins(2)]; if (c.join() !== '42,0,0') throw new Error(c.join()); await p.context().close();
 });
 await check('plays without a network', async () => {
-  const p = await open(390, 844); await p.goto(at + '/'); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(1500); await p.reload(); await p.context().setOffline(true); await p.reload(); await p.locator('#play').click({ force: true }); await on(p, 'world'); await p.context().close();
+  const p = await open(390, 844); await p.goto(at + '/'); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(1500); await p.reload(); await p.waitForLoadState('networkidle'); await p.context().setOffline(true); await p.reload(); await p.locator('#play').click({ force: true }); await on(p, 'world'); await p.context().close();
 });
 await browser.close(); server.close(); server.closeAllConnections(); rmSync(data, { recursive: true });
 console.log('shots in', shots); if (errors.length) console.log('page errors:', [...new Set(errors)].slice(0, 20)); process.exit(failed.length || errors.length ? 1 : 0);

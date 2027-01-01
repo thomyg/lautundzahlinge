@@ -13,7 +13,7 @@ nav { display: flex; gap: 4px; position: sticky; top: 0; background: var(--paper
 nav a { flex: 1; text-align: center; padding: 11px 6px; border-radius: 10px; text-decoration: none; color: var(--ink); font-weight: 600; }
 nav a[aria-current] { background: var(--ink); color: #fff; }
 p { margin: 6px 0 14px; } .quiet { color: var(--quiet); font-size: 15px; }
-button, select, input[type="text"] { font: inherit; color: inherit; min-height: 44px; border: 1px solid #8794ab; border-radius: 10px; background: var(--card); padding: 8px 14px; }
+button, select, input[type="text"], input[type="date"] { font: inherit; color: inherit; min-height: 44px; border: 1px solid #8794ab; border-radius: 10px; background: var(--card); padding: 8px 14px; }
 button { cursor: pointer; font-weight: 600; } button:active { transform: scale(0.97); }
 button:disabled { opacity: 0.45; cursor: default; }
 :focus-visible { outline: 3px solid #2f7fe0; outline-offset: 2px; }

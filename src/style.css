@@ -1298,7 +1298,7 @@ img {
 #adult {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 96; /* above the arrow back */
   background: #23304acc;
   display: none;
   place-items: center;
@@ -4409,5 +4409,876 @@ img {
 @media (orientation: landscape) {
   #octo .panel {
     height: 25vmin;
+  }
+}
+/* ---- treasure hunt at home */
+#hunt .board {
+  position: absolute;
+  inset: max(17vmin, 66px) 3vmin max(3vmin, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5vmin;
+}
+#hunt [hidden] {
+  display: none !important;
+}
+#hunt .board button,
+#hunt .snap {
+  display: grid;
+  place-items: center;
+  border: 1.1vmin solid #23304a;
+  background: #fff;
+  border-radius: 6vmin;
+}
+#hunt .seeking {
+  flex-direction: column;
+}
+#hunt .sign {
+  width: 58vmin;
+  height: 58vmin;
+  flex: none;
+  font-size: 27vmin;
+  line-height: 1;
+  overflow: hidden;
+  background: #fffdf3;
+}
+#hunt .sign .mon {
+  width: 31vmin;
+  margin-top: 5vmin;
+}
+#hunt .sign .blob {
+  width: 31vmin;
+  height: 31vmin;
+  border: 1vmin solid #23304a;
+  border-radius: 54% 46% 58% 42% / 48% 56% 44% 52%;
+}
+#hunt .sign.count {
+  align-content: center;
+  font-size: 24vmin;
+}
+#hunt .sign.count div {
+  width: 42vmin;
+  height: 23vmin;
+}
+#hunt .sign.count svg {
+  width: 100%;
+  height: 100%;
+}
+#hunt .sign.feel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 2vmin;
+  font-size: 20vmin;
+}
+#hunt .act {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5vmin;
+}
+#hunt .snap {
+  position: relative;
+  width: 34vmin;
+  height: 26vmin;
+  background: #ffd21f;
+  cursor: pointer;
+}
+#hunt .snap svg {
+  width: 20vmin;
+}
+#hunt .snap input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  font-size: 0;
+  cursor: pointer;
+}
+#hunt .snap.wait {
+  opacity: 0.5;
+}
+#hunt .found,
+#hunt .like {
+  width: 17vmin;
+  height: 17vmin;
+  min-width: 56px;
+  min-height: 56px;
+  font-size: 9vmin;
+  line-height: 1;
+  overflow: hidden;
+  padding: 0;
+}
+#hunt .found svg,
+#hunt .like svg {
+  width: 62%;
+}
+#hunt .print {
+  width: min(60vmin, 74vw);
+  height: 62vmin;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 1.1vmin solid #23304a;
+  border-radius: 3vmin;
+  padding: 3vmin 3vmin 8vmin;
+  rotate: -3deg;
+  box-shadow: 0 1.5vmin 0 #23304a44;
+}
+#hunt .print img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  border-radius: 1.5vmin;
+}
+#hunt .print svg {
+  width: 60%;
+}
+#hunt .menu button {
+  width: 40vmin;
+  height: 40vmin;
+  background: #ffd21f;
+  position: relative;
+}
+#hunt .menu .mine {
+  background: #fff8e2;
+}
+#hunt .menu svg,
+#hunt .menu img {
+  width: 28vmin;
+}
+#hunt .menu b {
+  position: absolute;
+  right: -2vmin;
+  top: -2vmin;
+  min-width: 11vmin;
+  padding: 0 2vmin;
+  background: #e5402b;
+  color: #fff;
+  border: 0.8vmin solid #23304a;
+  border-radius: 9vmin;
+  font-size: 7vmin;
+  line-height: 9.5vmin;
+}
+#hunt .chest {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  overflow-y: auto;
+  gap: 3vmin;
+  padding: 2vmin;
+  touch-action: pan-y;
+}
+#hunt .chest button {
+  width: 27vmin;
+  height: 27vmin;
+  padding: 1.5vmin;
+  border-radius: 3vmin;
+  touch-action: pan-y;
+}
+#hunt .chest img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  border-radius: 1.5vmin;
+  pointer-events: none;
+}
+#hunt .large > img {
+  max-width: 84%;
+  max-height: 100%;
+  object-fit: contain;
+  border: 1.1vmin solid #23304a;
+  border-radius: 3vmin;
+  background: #fff;
+}
+#hunt .large .bin {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 56px;
+  height: 56px;
+  border-width: 3px;
+  border-radius: 16px;
+}
+#hunt .bin svg {
+  width: 32px;
+}
+#hunt .end {
+  flex-wrap: wrap;
+  align-content: center;
+}
+#hunt .end > img:first-child {
+  width: 44vmin;
+}
+#hunt .mini {
+  width: 24vmin;
+  height: 24vmin;
+  object-fit: cover;
+  border: 1vmin solid #fff;
+  box-shadow: 0 0 0 0.8vmin #23304a;
+  border-radius: 2vmin;
+  rotate: 4deg;
+}
+@media (orientation: landscape) {
+  #hunt .seeking {
+    flex-direction: row;
+    gap: 7vmin;
+  }
+  #hunt .sign {
+    width: 56vmin;
+    height: 56vmin;
+  }
+}
+#huntb {
+  padding: 1.8vmin;
+}
+/* ---- birthday */
+#cake .party_ {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: max(4vmin, env(safe-area-inset-top));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5vmin;
+}
+#cake .party_ .mon {
+  width: 17vmin;
+}
+#cake .kid_ {
+  position: absolute;
+  left: 5vw;
+  bottom: 9%;
+  height: 34vmin;
+}
+#cake .tart {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  width: min(96vmin, 56vw);
+  transform: translateX(-38%);
+  touch-action: none;
+}
+#cake .tart > svg {
+  width: 100%;
+  display: block;
+}
+#cake .candles {
+  position: absolute;
+  left: 11%;
+  right: 11%;
+  bottom: 60%;
+  display: flex;
+  justify-content: space-evenly;
+}
+#cake .candles button {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 24%;
+  height: 25vmin;
+  padding: 0;
+  background: none;
+}
+#cake .candles button::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(4vmin, 62%);
+  height: 14vmin;
+  transform: translateX(-50%);
+  border: 0.7vmin solid #23304a;
+  border-radius: 1.5vmin;
+  background: repeating-linear-gradient(160deg, var(--c) 0 2vmin, #fff 2vmin 3.4vmin);
+}
+#cake .candles i {
+  position: absolute;
+  left: 50%;
+  bottom: 14vmin;
+  width: 5vmin;
+  height: 8vmin;
+  margin-left: -2.5vmin;
+  border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
+  background: radial-gradient(circle at 50% 75%, #fff6a8 0 25%, #ffb31f 55%, #ff6a1f);
+  transform: scale(0);
+  transform-origin: 50% 100%;
+  transition: transform 0.2s;
+}
+#cake .candles .lit i {
+  transform: none;
+  animation: flicker_ 0.5s infinite alternate ease-in-out;
+}
+@keyframes flicker_ {
+  to {
+    transform: scale(0.92, 1.1) rotate(3deg);
+  }
+}
+#cake .candles .smoke i {
+  background: #ffffffb0;
+  transform: translateY(-9vmin) scale(1.6);
+  opacity: 0;
+  transition: transform 1s, opacity 1s;
+}
+#cake .candles .hint::before {
+  animation: glow_ 0.6s infinite alternate;
+}
+@keyframes glow_ {
+  to {
+    box-shadow: 0 0 0 1.2vmin #fff27a;
+  }
+}
+#cake .count {
+  position: absolute;
+  right: 5vw;
+  top: 28%;
+  font-size: 20vmin;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  -webkit-text-stroke: 3vmin #23304a;
+  paint-order: stroke fill;
+}
+#cake .next {
+  position: absolute;
+  right: 4vmin;
+  bottom: max(4vmin, env(safe-area-inset-bottom));
+  width: 18vmin;
+  height: 18vmin;
+  background: #ffd21f;
+  z-index: 9;
+}
+#cake .next:not([hidden]) {
+  animation: beckon 0.6s infinite alternate ease-in-out;
+}
+#cake .next[hidden] {
+  display: none;
+}
+@media (orientation: portrait) {
+  #cake .tart {
+    width: 88vw;
+    bottom: 30%;
+    transform: translateX(-50%);
+  }
+  #cake .kid_ {
+    bottom: 5%;
+  }
+  #cake .count {
+    top: 25%;
+  }
+}
+/* ---- the two corners of the start screen: together, and the puppy */
+#playduo,
+#playpup {
+  position: absolute;
+  top: max(3vmin, env(safe-area-inset-top));
+  width: 23vmin;
+  height: 21vmin;
+  border: 1.2vmin solid #23304a;
+  border-radius: 7vmin;
+  background: #fff8e2;
+  box-shadow: 0 1.4vmin 0 #23304a66;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 1vmin;
+  overflow: hidden;
+  z-index: 3;
+}
+#playduo {
+  right: 3vmin;
+  background: #ffd9a8;
+}
+#playpup {
+  left: 3vmin;
+  background: #c9ecff;
+}
+#playduo img {
+  width: 54%;
+  height: 100%;
+  margin: 0 -3%;
+  object-fit: contain;
+}
+#playpup img {
+  height: 100%;
+  object-fit: contain;
+}
+#playduo.busy,
+#playpup.busy {
+  animation: busy 1s infinite linear;
+  filter: saturate(0.5);
+}
+/* ---- two at one tablet */
+#duo [hidden] {
+  display: none !important;
+}
+#duo .board2 {
+  position: absolute;
+  inset: max(17vmin, 66px) 2vmin max(2vmin, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2vmin;
+}
+#duo .who,
+#duo .over {
+  flex-direction: column;
+  gap: 5vmin;
+}
+#duo .crew {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 4vmin;
+}
+#duo .crew button {
+  width: max(16vmin, min(26vmin, calc(92vw / var(--k) - 4vmin)));
+  border: 1.1vmin solid #23304a66;
+  border-radius: 6vmin;
+  background: #ffffff88;
+  padding: 1.5vmin;
+  display: grid;
+  justify-items: center;
+}
+#duo .crew img {
+  height: 27vmin;
+  width: 100%;
+  object-fit: contain;
+}
+#duo .crew button:not(.in) img {
+  filter: saturate(0.3);
+  opacity: 0.6;
+}
+#duo .crew button.in {
+  background: #ffd21f;
+  border-color: #23304a;
+}
+#duo .crew b {
+  font-size: max(15px, 4vmin);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#duo .over .crew img {
+  height: 34vmin;
+  width: auto;
+  animation: hop 0.45s infinite alternate;
+}
+#duo .over .prize {
+  animation: none;
+}
+#duo .over .crew {
+  flex-wrap: nowrap;
+  gap: 1vmin;
+}
+#duo .over .crew img {
+  height: 30vmin;
+  max-width: 31vmin;
+}
+#duo .go2 {
+  width: 30vmin;
+  height: 18vmin;
+  border: 1.2vmin solid #23304a;
+  border-radius: 7vmin;
+  background: #8fe05a;
+  display: grid;
+  place-items: center;
+}
+#duo .go2 svg {
+  height: 9vmin;
+}
+#duo .play {
+  flex-direction: column;
+}
+#duo .side2 {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2vmin;
+  border: 1.1vmin solid #23304a55;
+  border-radius: 6vmin;
+  background: #ffffff66;
+  padding: 2vmin;
+  opacity: 0.55;
+  transition: opacity 0.3s, background 0.3s;
+}
+#duo .side2.turn {
+  opacity: 1;
+  background: #fffdf3d9;
+  border-color: #23304a;
+}
+#duo .kid2 {
+  width: 17vmin;
+  height: 24vmin;
+  object-fit: contain;
+  flex: none;
+  align-self: flex-end;
+}
+#duo .part {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+}
+#duo .way2 {
+  height: 24vmin;
+  flex: none;
+  object-fit: contain;
+}
+#duo .way2.free {
+  animation: hop 0.4s 4 alternate;
+}
+#duo .paper2 {
+  background: #fff;
+  border: 1.1vmin solid #23304a;
+  border-radius: 4vmin;
+  padding: 2vmin 4vmin;
+  font-family: Andika, sans-serif;
+  font-weight: 700;
+  font-size: 13vmin;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+#duo .paper2 i {
+  font-style: normal;
+}
+#duo .paper2 .mute {
+  opacity: 0.4;
+}
+#duo .four {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2vmin;
+}
+#duo .four button,
+#duo .three button {
+  width: 22vmin;
+  height: 22vmin;
+  border: 1vmin solid #23304a;
+  border-radius: 5vmin;
+  background: #fff;
+  font-size: 14vmin;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 0;
+}
+#duo .four svg {
+  width: 74%;
+}
+#duo .four .photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#duo .three {
+  display: flex;
+  gap: 2vmin;
+}
+#duo .three button {
+  font-family: Andika, sans-serif;
+  font-weight: 700;
+}
+#duo .heap {
+  width: 100%;
+  height: 34vmin;
+}
+#duo .heap svg {
+  width: 100%;
+  height: 100%;
+}
+#duo .yes2 {
+  background: #b9f28a !important;
+}
+#duo .no2 {
+  animation: quake 0.08s 7 alternate;
+}
+#duo .dim2 {
+  opacity: 0.4;
+}
+#duo .hint2_ {
+  animation: beckon 0.5s infinite alternate ease-in-out;
+}
+#duo .palm {
+  width: 32vmin;
+  height: 32vmin;
+  border: 1.2vmin solid #23304a;
+  border-radius: 50%;
+  background: #ffd21f;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  animation: hint2 0.6s infinite alternate;
+}
+#duo .palm svg {
+  height: 21vmin;
+}
+#duo .palm.down {
+  background: #8fe05a;
+  animation: none;
+  transform: scale(0.94);
+}
+@media (orientation: portrait) {
+  #duo .way2 {
+    margin: -7vmin 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+}
+@media (orientation: landscape) {
+  #duo .who .crew {
+    flex-wrap: nowrap;
+  }
+  #duo .play {
+    flex-direction: row;
+  }
+  #duo .side2 {
+    flex-direction: column;
+    height: 100%;
+  }
+  #duo .kid2 {
+    align-self: center;
+    height: 19vmin;
+  }
+  #duo .way2 {
+    height: auto;
+    width: 26vmin;
+    margin: 0 -5vmin;
+    z-index: 2;
+    pointer-events: none;
+  }
+  #duo .paper2 {
+    font-size: 12vmin;
+  }
+  #duo .four button {
+    width: 20vmin;
+    height: 20vmin;
+  }
+  #duo .three button {
+    width: 17vmin;
+  }
+  #duo .heap {
+    height: 40vmin;
+  }
+}
+/* ---- the puppy */
+#pup [hidden] {
+  display: none !important;
+}
+#pup .scene2 {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+#pup .scene2::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #0b1a4d;
+  opacity: 0;
+  transition: opacity 1.5s;
+  pointer-events: none;
+}
+#pup .night2::after {
+  opacity: 0.45;
+}
+#pup .meadow i {
+  position: absolute;
+  font-style: normal;
+  font-size: 8vmin;
+  line-height: 1;
+}
+#pup .dog {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 62vmin;
+  height: 62vmin;
+  margin: -31vmin;
+  touch-action: none;
+}
+#pup .dog > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+#pup .hiding .dog {
+  display: none;
+}
+#pup .bubble {
+  position: absolute;
+  right: 3vmin;
+  top: calc(46% - 52vmin);
+  min-width: 26vmin;
+  height: 27vmin;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 1.1vmin solid #23304a;
+  border-radius: 9vmin 9vmin 9vmin 2vmin;
+  padding: 2vmin;
+  font-size: 14vmin;
+  line-height: 1;
+  z-index: 3;
+}
+#pup .bubble svg {
+  width: 34vmin;
+  height: 21vmin;
+}
+#pup .new2 {
+  animation: pop2 1.2s ease-out;
+}
+@keyframes pop2 {
+  from {
+    scale: 0;
+  }
+  60% {
+    scale: 1.5;
+  }
+}
+#pup .things {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(5vmin, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  gap: 5vmin;
+  z-index: 3;
+}
+#pup .things button {
+  width: 25vmin;
+  height: 25vmin;
+  border: 1.1vmin solid #23304a;
+  border-radius: 7vmin;
+  background: #fffdf3;
+  font-size: 16vmin;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+#pup .things svg {
+  width: 72%;
+}
+#pup .things .busch {
+  position: relative;
+  border: 0;
+  background: none;
+  width: 29vmin;
+  height: 29vmin;
+}
+#pup .hiding .things {
+  bottom: 30%;
+}
+#pup .busch img {
+  width: 100%;
+  position: relative;
+}
+#pup .busch .ears {
+  position: absolute;
+  width: 72%;
+  left: 14%;
+  top: -24%;
+  transition: top 0.4s;
+  animation: peek2 1.4s infinite alternate ease-in-out;
+}
+#pup .busch.found2 .ears {
+  top: -70%;
+  animation: none;
+}
+@keyframes peek2 {
+  60% {
+    translate: 0 3vmin;
+  }
+  to {
+    translate: 0 -2vmin;
+  }
+}
+#pup .wob {
+  animation: quake 0.08s 6 alternate;
+}
+#pup .dirt {
+  position: absolute;
+  width: 25%;
+  height: 25%;
+  margin: -12.5%;
+  border-radius: 48% 52% 60% 40% / 55% 45% 55% 45%;
+  background: radial-gradient(circle at 40% 35%, #8a5a32 0 40%, #6e4423);
+  border: 0.6vmin solid #4b2d15;
+  padding: 0;
+}
+#pup .foam {
+  position: fixed;
+  width: 9vmin;
+  height: 9vmin;
+  margin: -4.5vmin;
+  border-radius: 50%;
+  background: #fff;
+  border: 0.4vmin solid #9fd8f5;
+  pointer-events: none;
+  z-index: 5;
+}
+#pup .bite2 {
+  position: fixed;
+  left: 0;
+  top: 0;
+  font-size: 16vmin;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 5;
+}
+#pup .end2 {
+  position: absolute;
+  right: 5vmin;
+  bottom: max(5vmin, env(safe-area-inset-bottom));
+  width: 20vmin;
+  height: 20vmin;
+  background: #ffd21f;
+  z-index: 9;
+  animation: beckon 0.6s infinite alternate ease-in-out;
+}
+@media (orientation: landscape) {
+  #pup .dog {
+    left: 40%;
+    top: 54%;
+    width: 72vmin;
+    height: 72vmin;
+    margin: -36vmin;
+  }
+  #pup .bubble {
+    right: auto;
+    left: calc(40% + 18vmin);
+    top: 5vmin;
+  }
+  #pup .things {
+    left: auto;
+    right: 5vmin;
+    bottom: 7vmin;
+    gap: 3vmin;
+  }
+  #pup .things button {
+    width: 23vmin;
+    height: 23vmin;
+  }
+  #pup .hiding .things {
+    left: 0;
+    right: 0;
+    bottom: 22%;
+    gap: 12vmin;
+  }
+  #pup .things .busch {
+    width: 38vmin;
+    height: 38vmin;
   }
 }

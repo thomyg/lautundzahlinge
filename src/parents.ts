@@ -1,5 +1,6 @@
 // The parents' page: words with photos, the children, and every line to speak anew. Each change is saved at once.
 import { ABACUS_LINES, ACH, BIG_NUMBERS, HOW, LINES, NUMBER_LINES, NUMBER_WORDS } from './lines.ts';
+import { validDate } from './cake.ts';
 import { letterInsight, numberInsight, type Insight } from './insight.ts';
 import { numberOrder, numbersAt } from './numbers.ts';
 import { GUEST, BUILTIN, DEFAULTS, knownAt, label, ORDER, PLACES, SYLLABLES, canSpell, cleanWord, guessBeats, levelOf, numbersOf, validWord, type Config, type Hero, type WordSetting } from './words.ts';
@@ -143,11 +144,14 @@ function children() {
     const t = Date.now(); for (const mode of ['abc', 'zahlen']) { await call(`/api/save/${h.id}/${mode}`, 'PUT', JSON.stringify({ t, s: {} })); const key = `lautlinge:${h.id}${mode === 'abc' ? '' : ':zahlen'}`; localStorage.setItem(key, '{}'); localStorage.setItem(key + '#t', String(t)); }
     await load(); draw(); say(`${h.name} beginnt von vorne`);
   };
+  const birthday = (h: Hero) => { const i: HTMLInputElement = el('input', { type: 'date', value: h.birthday ?? '', max: new Date().toISOString().slice(0, 10), // only when the field is left: while typing, the year passes through 0002
+      onblur: guard(async () => { if (i.value === (h.birthday ?? '') && !i.validity.badInput) return; if (i.validity.badInput || (i.value && !validDate(i.value))) throw new Error('Dieses Datum passt nicht.'); await put({ ...h, birthday: i.value || undefined }); }) }); return el('label', {}, 'Geburtstag (dann gibt es Torte)', i); };
   main.replaceChildren(el('h2', { textContent: 'Wer spielt?' }), el('p', { className: 'quiet', textContent: 'Jedes Kind hat seinen eigenen Spielstand, auf allen Geräten denselben. Der Name wird im Spiel einmal zum Zauberwort.' }),
     el('ul', {}, ...config.heroes.map(h => { const key = 'w_' + (cleanWord(h.name).split(/[^a-zäöüß]/)[0] ?? ''), name: HTMLInputElement = el('input', { type: 'text', value: h.name, maxLength: 20, autocomplete: 'off' as AutoFill, onchange: guard((): Promise<unknown> => put({ ...h, name: name.value })) });
       return el('li', {}, el('div', { className: 'pic' }, el('img', { src: `${__ASSETS__}/img/${h.figure}_cheer.avif`, alt: '', className: 'whole' })), h.id === GUEST.id ? el('div', {}, el('div', { className: 'word', textContent: GUEST.name }), el('div', { className: 'quiet', textContent: 'für Besuch, immer da' })) : el('label', {}, 'Name', name),
         el('p', { className: 'quiet wide', textContent: state(h) }), insight('Buchstaben', letterInsight(saves[h.id + '/abc']?.s ?? {})), insight('Zahlen', numberInsight(saves[h.id + '/zahlen']?.s ?? {})),
-        group('Kind', select('Figur', h.figure, Object.entries(FIGURE), guard(v => put({ ...h, figure: v as Hero['figure'] }))), h.id !== GUEST.id && key.length > 3 ? voice(key, h.name) : null),
+        group('Kind', select('Figur', h.figure, Object.entries(FIGURE), guard(v => put({ ...h, figure: v as Hero['figure'] }))),
+          h.id !== GUEST.id ? birthday(h) : null, h.id !== GUEST.id && key.length > 3 ? voice(key, h.name) : null),
         group('Buchstaben', select('Wörter', String(h.difficulty ?? 'auto'), [['auto', 'wachsen mit'], ['1', 'nur leichte'], ['2', 'bis mittel'], ['3', 'alle']], guard(v => put({ ...h, difficulty: v === 'auto' ? v : (Number(v) as 1) }))),
           select('Beginnen bei', String(saves[h.id + '/abc']?.s.lvl ?? 0), PLACES.map((p, k) => [String(k), `${k + 1} ${p}`]), guard(v => begin(h, 'abc', Number(v))))),
         group('Zahlen', select('Zahlen bis', String(numbersOf(h).max), [['5', '5'], ['10', '10'], ['20', '20'], ['100', '100']], guard(v => put({ ...h, numbers: { ...numbersOf(h), max: Number(v) as 5 } }))),

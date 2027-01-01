@@ -40,6 +40,29 @@ const DIGITS: Record<string, string> = {
   8: 'a black and yellow bee whose round head-part and round belly form the digit 8, with two open holes, small wings at the waist',
   9: 'a red ladybird-like turtle whose big round head-ring on top and curved tail below form the digit 9',
 };
+// the puppy of the smallest (2027-01-01): the first picture is the model for all others, so that it stays the same dog
+const PUP: Record<string, string> = {
+  pup_idle: 'sitting upright and looking at the viewer, mouth closed in a small smile',
+  pup_eat: 'sitting upright, mouth wide open, waiting to be fed',
+  pup_happy: 'jumping for joy, all paws off the ground, eyes closed in a big smile',
+  pup_sleep: 'curled up asleep on a round light blue cushion, eyes closed',
+};
+const PUP_LOOK = 'a small fluffy baby puppy, cream white fur with caramel brown floppy ears and one caramel brown patch around the left eye, blue collar with a round golden tag without any writing';
+async function puppy() {
+  const endpoint = az('cognitiveservices', 'account', 'show', '-n', RES, '-g', RG, '--query', 'properties.endpoint').replace(/\/$/, ''), key = az('cognitiveservices', 'account', 'keys', 'list', '-n', RES, '-g', RG, '--query', 'key1');
+  const draw = async (name: string, pose: string, refs: string[]) => {
+    const out = join(root, `assets/raw/${name}.png`); if (existsSync(out)) return;
+    for (let n = 0; n < 12; n++) {
+      const f = new FormData(); f.set('model', 'gpt-image-2'); f.set('size', '1024x1024'); f.set('quality', 'medium'); f.set('output_format', 'png'); refs.forEach(r => f.append('image[]', new Blob([readFileSync(join(root, `assets/raw/${r}.png`))], { type: 'image/png' }), r + '.png'));
+      f.set('prompt', `${refs[0] === 'pup_idle' ? 'The reference picture shows a puppy. Draw exactly this same puppy again, same colours, same collar, same drawing style' : "The reference pictures show the drawing style of a children's game: thick dark outline, soft shading, big friendly eyes. In this style draw " + PUP_LOOK}: ${pose}. The whole figure is visible with space around it. No letters, no text, no shadow on the ground. Plain flat pure magenta background (#ff00ff), no magenta or pink in the figure itself.`);
+      const r = await fetch(`${endpoint}/openai/v1/images/edits`, { method: 'POST', headers: { 'api-key': key }, body: f, signal: AbortSignal.timeout(300_000) });
+      if (r.status === 429) { await new Promise(w => setTimeout(w, 1000 * (Number(r.headers.get('retry-after')) || 25))); continue; }
+      const j = await r.json() as { data?: { b64_json: string }[]; error?: unknown }; if (!j.data) throw new Error(`${name} ${r.status} ${JSON.stringify(j.error)}`);
+      writeFileSync(out, Buffer.from(j.data[0]!.b64_json, 'base64')); return console.log('drawn', name);
+    }
+  };
+  await draw('pup_idle', PUP.pup_idle!, ['ref_k', 'ref_e']); await Promise.all(Object.entries(PUP).slice(1).map(([n, pose]) => draw(n, pose, ['pup_idle'])));
+}
 async function images() {
   const endpoint = az('cognitiveservices', 'account', 'show', '-n', RES, '-g', RG, '--query', 'properties.endpoint').replace(/\/$/, '');
   const key = az('cognitiveservices', 'account', 'keys', 'list', '-n', RES, '-g', RG, '--query', 'key1');
@@ -66,7 +89,7 @@ async function images() {
 const SOUNDS: Record<string, string> = { t: 't', d: 'də', g: 'ɡə', z: 'ts', ä: 'ɛː', ö: 'øː', ü: 'yː', j: 'jə', x: 'ks', q: 'kv', α: 'aʊ', ε: 'aɪ', σ: 'ʃ', χ: 'ç', χa: 'x' };
 const SAME: Record<string, string> = { v: 'f', c: 'k', ß: 's', ι: 'i' }; // these sound like a letter that is already recorded
 const WORDS = 'tiger tasse tomate dino delfin dose gabel gurke gitarre geist zebra zahn zitrone zug äpfel ärztin öl überraschung jacke jojo jaguar vogel vier computer clown qualle quadrat auto tor ente insel bär tür käse taxi hexe fuß hand strand stein schwein bein ziege fliege fest kanne schere beere eis reis buch milch drache koch'.split(' ');
-const OWN = ['v_drumshow', 'v_rest', 'v_night', 'v_map', 'v_slide', 'v_slide_ask', 'v_slide_find', 'v_onemore', 'v_wait', 'v_gift', 'v_letter', 'v_fresh', 'v_ear_blend', 'v_ear_end'];
+const OWN = ['v_drumshow', 'v_rest', 'v_night', 'v_map', 'v_slide', 'v_slide_ask', 'v_slide_find', 'v_onemore', 'v_wait', 'v_gift', 'v_letter', 'v_fresh', 'v_ear_blend', 'v_ear_end', ...Object.keys(LINES).filter(k => /^v_(hu|bd|du|pt)_/.test(k))];
 async function sounds() {
   const key = az('cognitiveservices', 'account', 'keys', 'list', '-n', SPEECH, '-g', RG, '--query', 'key1');
   const speak = (name: string, inner: string, more = '') => speakTo(join(root, `assets/sound/${name}.mp3`), inner, more);
@@ -82,7 +105,7 @@ async function sounds() {
   };
   for (const [l, ph] of Object.entries(SOUNDS)) await speak('l_' + l, `<prosody rate="-25%"><phoneme alphabet="ipa" ph="${ph}">${l}</phoneme></prosody>`, 'äöüjσχχa'.includes(l) ? 'atempo=0.5,' : '');
   for (const w of WORDS) await speak('w_' + w, `<prosody rate="-10%">${w[0]!.toUpperCase() + w.slice(1)}</prosody>`);
-  for (const [k, t] of Object.entries({ ...Object.fromEntries(OWN.map(k => [k, LINES[k]!])), ...NUMBER_LINES, ...ABACUS_LINES })) await speak(k, t);
+  for (const [k, t] of Object.entries({ ...Object.fromEntries(OWN.map(k => [k, LINES[k]!])), ...NUMBER_LINES, ...ABACUS_LINES })) await speak(k, k.startsWith('v_pt_') ? `<prosody pitch="+28%" rate="-4%">${t}</prosody>` : t); // the puppy has a voice of its own
   for (const [k, t] of Object.entries({ ...NUMBER_WORDS, ...BIG_NUMBERS })) await speak(k, `<prosody rate="-15%">${t}</prosody>`);
   for (const x of SYLLABLES) await speak('s_' + x, `<prosody rate="-20%">${x}</prosody>`);
   // for the drum: every syllable takes exactly 0.7 seconds, so that the strokes can fall with them
@@ -98,7 +121,7 @@ async function sounds() {
 }
 /** Takes the magenta away, also inside the letters, and unmixes it from the soft edges. */
 function cutOut() {
-  for (const l of Object.keys({ ...MONSTERS, ...DIGITS })) {
+  for (const l of Object.keys({ ...MONSTERS, ...DIGITS, ...PUP })) {
     const raw = join(root, `assets/raw/${l}.png`), out = join(root, `assets/img/${l}.avif`); if (!existsSync(raw) || existsSync(out)) continue;
     const N = 1024, px = execFileSync('magick', [raw, '-resize', `${N}x${N}!`, '-depth', '8', 'rgba:-'], { maxBuffer: 1e8 });
     for (let i = 0; i < px.length; i += 4) {
@@ -116,7 +139,7 @@ function cutOut() {
     execFileSync('magick', ['-size', `${N}x${N}`, '-depth', '8', 'rgba:-', '-crop', `${x1 - x0 + 5}x${y1 - y0 + 5}+${x0 - 2}+${y0 - 2}`, '+repage', '-resize', '360x360', '-quality', '70', out], { input: px });
   }
 }
-if (what !== 'sound' && what !== 'cut') await images();
+if (what !== 'sound' && what !== 'cut') { await images(); await puppy(); }
 if (what !== 'sound') cutOut();
 const ten = join(root, 'assets/img/10.avif'), parts = ['1', '0'].map(d => join(root, `assets/img/${d}.avif`));
 if (!existsSync(ten) && parts.every(p => existsSync(p))) execFileSync('magick', [...parts, '-background', 'none', '-gravity', 'south', '-resize', 'x300', '+smush', '-6', '-resize', '360x360', '-quality', '70', ten]);

@@ -27,7 +27,7 @@
           </svg>
         </button>
       </div>
-      <div id="side"><button class="round" id="houseb" aria-label="Baumhaus"></button><button class="round" id="flyb" hidden aria-label="Fliegen"></button><button class="round" id="mapb" aria-label="Karte"></button><button class="round" id="modeb" aria-label="Zum Start: ABC, 123, Rechenrahmen"><svg viewBox="0 0 24 24" stroke="#23304a" stroke-width="1.800"><rect x="2.500" y="2.500" width="8.500" height="8.500" rx="2.500" fill="#ffd21f" /><rect x="13" y="2.500" width="8.500" height="8.500" rx="2.500" fill="#7fd4ff" /><rect x="7.750" y="13" width="8.500" height="8.500" rx="2.500" fill="#a6e07a" /></svg></button></div>
+      <div id="side"><button class="round" id="houseb" aria-label="Baumhaus"></button><button class="round" id="flyb" hidden aria-label="Fliegen"></button><button class="round" id="mapb" aria-label="Karte"></button><button class="round" id="huntb" aria-label="Schatzsuche daheim"></button><button class="round" id="modeb" aria-label="Zum Start: ABC, 123, Rechenrahmen"><svg viewBox="0 0 24 24" stroke="#23304a" stroke-width="1.800"><rect x="2.500" y="2.500" width="8.500" height="8.500" rx="2.500" fill="#ffd21f" /><rect x="13" y="2.500" width="8.500" height="8.500" rx="2.500" fill="#7fd4ff" /><rect x="7.750" y="13" width="8.500" height="8.500" rx="2.500" fill="#a6e07a" /></svg></button></div>
     </div>
     <div class="scene" id="octo"><div class="panel" hidden></div>
       <svg id="oarms" fill="none" stroke-linecap="round"></svg>
@@ -192,9 +192,37 @@
       <div class="answers"></div>
       <div class="stages" role="group" aria-label="Stufen"></div>
     </div>
+    <div class="scene" id="hunt">
+      <div class="stars bar"></div>
+      <button class="round big" aria-label="Aufgabe hören"></button>
+      <div class="board"></div>
+    </div>
+    <div class="scene" id="duo">
+      <div class="stars bar"></div>
+      <button class="round big" aria-label="Aufgabe hören"></button>
+      <div class="board2"></div>
+    </div>
+    <div class="scene" id="pup">
+      <button class="round big" aria-label="Noch einmal hören"></button>
+      <div class="scene2">
+        <div class="meadow"></div>
+        <div class="bubble" hidden></div>
+        <div class="dog"><img alt="Flocki" draggable="false" /></div>
+        <div class="things"></div>
+      </div>
+      <button class="round end2" hidden aria-label="Fertig"><svg viewBox="0 0 20 24"><path d="M2 2l16 10L2 22z" fill="#23304a" /></svg></button>
+    </div>
+    <div class="scene" id="cake">
+      <div class="party_"></div>
+      <img class="kid_" alt="" />
+      <div class="tart"></div>
+      <div class="count" aria-live="polite"></div>
+      <button class="round next" hidden aria-label="Weiter"><svg viewBox="0 0 20 24"><path d="M2 2l16 10L2 22z" fill="#23304a" /></svg></button>
+    </div>
     <div class="scene" id="lab"><div id="labbox"></div></div>
     <button id="test" hidden>TEST</button>
     <div class="scene on" id="title">
+      <button id="playpup" aria-label="Flocki, der kleine Hund"></button><button id="playduo" aria-label="Abenteuer zu zweit"></button>
       <h1>Lautlinge</h1>
       <div class="cast"></div>
       <div id="heroes" role="group" aria-label="Wer spielt?"></div>
